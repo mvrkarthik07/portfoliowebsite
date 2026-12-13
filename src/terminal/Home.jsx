@@ -48,7 +48,7 @@ function Work() {
   return <section id="work" className="block" aria-labelledby="work-title">
     <header className="block-head">
       <h2 id="work-title" tabIndex={-1}>Selected work</h2>
-      <p>Research tooling, trading models and AI systems, each with its source and its limits written down.</p>
+      <p>Each project links to its source code and says plainly what has not been verified yet.</p>
       <Link className="text-link" to="/work">All {projects.length} projects</Link>
     </header>
     <div className="work-feature-grid">

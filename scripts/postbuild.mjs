@@ -45,9 +45,9 @@ function ogSvg(title, result) {
       const y = 370 - j * 14 - Math.sin(i / 2.8) * (18 + j * 1.5)
       return `${x},${Math.round(y)}`
     }).join(' ')
-    return `<polyline points="${points}" fill="none" stroke="#52D6E5" stroke-opacity="${(0.12 + j * 0.03).toFixed(2)}"/>`
+    return `<polyline points="${points}" fill="none" stroke="#3D63FF" stroke-opacity="${(0.12 + j * 0.03).toFixed(2)}"/>`
   }).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#05080F"/><rect x="28" y="28" width="1144" height="574" fill="none" stroke="#243352"/><rect x="28" y="28" width="1144" height="44" fill="#0F1828"/><text x="52" y="57" fill="#FFAA33" font-family="monospace" font-size="20">KM ▸ ${escape(title.toUpperCase())}</text>${lines}<text x="54" y="290" fill="#EDF0EF" font-family="monospace" font-size="56" font-weight="600">${escape(title)}</text><text x="54" y="352" fill="#FFAA33" font-family="monospace" font-size="22">${escape(result)}</text><text x="54" y="555" fill="#ABB4B2" font-family="monospace" font-size="18">mvrkarthik.netlify.app</text></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#000000"/><rect x="28" y="28" width="1144" height="574" fill="none" stroke="#2E2E2E"/><rect x="28" y="28" width="1144" height="44" fill="#111111"/><text x="52" y="57" fill="#93ABFF" font-family="monospace" font-size="20">KM ▸ ${escape(title.toUpperCase())}</text>${lines}<text x="54" y="290" fill="#EDF0EF" font-family="monospace" font-size="56" font-weight="600">${escape(title)}</text><text x="54" y="352" fill="#93ABFF" font-family="monospace" font-size="22">${escape(result)}</text><text x="54" y="555" fill="#ABB4B2" font-family="monospace" font-size="18">mvrkarthik.netlify.app</text></svg>`
 }
 for (const route of routes) {
   const project = projects.find(({ slug }) => route.path === `/work/${slug}`)
@@ -55,7 +55,7 @@ for (const route of routes) {
   const ogName = project?.slug || (role ? `experience-${role.slug}` : 'home')
   await sharp(Buffer.from(ogSvg(route.title === 'Home' ? profile.name : route.title, project?.result || role?.org || 'COMPUTER ENGINEERING · QUANT · APPLIED AI'))).png().toFile(path.join(root, 'og', `${ogName}.png`))
   const url = `${SITE_URL}${route.path}`
-  const fullTitle = `${route.title} — ${profile.name}`
+  const fullTitle = `${route.title} | ${profile.name}`
   const image = `${SITE_URL}/og/${ogName}.png`
   const jsonLd = route.path === '/' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: profile.name, alumniOf: 'Nanyang Technological University', sameAs: [profile.github, profile.linkedin] })}</script>` : ''
   const meta = `<meta name="description" content="${escape(route.description)}"/><link rel="canonical" href="${url}"/><meta property="og:type" content="${project || role ? 'article' : 'website'}"/><meta property="og:title" content="${escape(fullTitle)}"/><meta property="og:description" content="${escape(route.description)}"/><meta property="og:url" content="${url}"/><meta property="og:image" content="${image}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escape(fullTitle)}"/><meta name="twitter:description" content="${escape(route.description)}"/><meta name="twitter:image" content="${image}"/>${jsonLd}`

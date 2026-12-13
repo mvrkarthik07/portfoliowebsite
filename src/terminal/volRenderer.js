@@ -45,7 +45,7 @@ void main() {
   vec3 color = tint * 0.10;
   float minor = max(gridLine(vUv.x, 40.0, 1.0), gridLine(vUv.y, 24.0, 1.0));
   float major = max(gridLine(vUv.x, 8.0, 1.4), gridLine(vUv.y, 6.0, 1.4));
-  color += tint * (minor * 0.34 + major * 0.62);
+  color += tint * (minor * 0.46 + major * 0.8);
   float iso = gridLine(vIv, 70.0, 1.0);
   color += uHigh * iso * 0.16 * heat;
   float sweep = exp(-pow((vUv.y - fract(uTime * 0.07)) * 26.0, 2.0));
@@ -53,9 +53,9 @@ void main() {
   float probeX = 1.0 - smoothstep(0.0, 0.004, abs(vUv.x - uProbe.x));
   float probeZ = 1.0 - smoothstep(0.0, 0.006, abs(vUv.y - uProbe.y));
   float ring = exp(-pow(distance(vUv, uProbe) * 22.0, 2.0));
-  color += vec3(1.0, 0.92, 0.8) * (max(probeX, probeZ) * 0.65 + ring * 0.5) * uProbeOn;
+  color += vec3(1.0) * (max(probeX, probeZ) * 0.65 + ring * 0.5) * uProbeOn;
   float edge = smoothstep(0.0, 0.06, vUv.x) * smoothstep(1.0, 0.94, vUv.x) * smoothstep(1.0, 0.82, vUv.y) * smoothstep(0.0, 0.03, vUv.y);
-  float fog = clamp(1.35 - vDepth * 0.06, 0.0, 1.0);
+  float fog = clamp(1.5 - vDepth * 0.05, 0.0, 1.0);
   float alpha = edge * fog * (0.35 + 0.65 * uRise);
   gl_FragColor = vec4(color, alpha);
 }
@@ -74,8 +74,8 @@ export function mountSurface(host, { onReady, onLost, onProbe }) {
   host.appendChild(canvas)
 
   const css = getComputedStyle(document.documentElement)
-  const low = new Color(css.getPropertyValue('--cyan').trim() || '#52D6E5')
-  const high = new Color(css.getPropertyValue('--amber').trim() || '#FFAA33')
+  const low = new Color(css.getPropertyValue('--accent').trim() || '#3D63FF')
+  const high = new Color(css.getPropertyValue('--accent-hi').trim() || '#CCD8FF')
 
   const scene = new Scene()
   const camera = new PerspectiveCamera(32, 1, 0.1, 100)
@@ -93,7 +93,7 @@ export function mountSurface(host, { onReady, onLost, onProbe }) {
   // Probe marker: a vertical stem from the surface point.
   const stemGeometry = new BufferGeometry()
   stemGeometry.setAttribute('position', new Float32BufferAttribute(new Float32Array(6), 3))
-  const stem = new Line(stemGeometry, new LineBasicMaterial({ color: 0xfff1dc, transparent: true, opacity: 0 }))
+  const stem = new Line(stemGeometry, new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }))
   group.add(stem)
 
   // Drifting data dust above the surface.

@@ -4,7 +4,7 @@ import ProjectVisual from './ProjectVisual'
 export default function WorkCard({ project, feature = false }) {
   const positive = ['LIVE', 'PUBLISHED ON PYPI', 'PUBLIC DEMO'].includes(project.result)
   const inner = <>
-    <div className="card-visual"><ProjectVisual project={project} /></div>
+    <div className="card-visual"><div className="pv-wrap"><ProjectVisual project={project} /></div></div>
     <div className="card-body">
       <div className="card-meta"><span className="card-code">{project.code}</span><span className={`status ${positive ? 'status-up' : ''}`}>{project.result.toLowerCase()}</span></div>
       <h3>{project.name}</h3>

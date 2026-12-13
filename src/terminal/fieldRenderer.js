@@ -44,7 +44,7 @@ export function mountField(host) {
   const geometry = new BoxGeometry(0.16, 1, 0.16)
   const material = new ShaderMaterial({
     vertexShader, fragmentShader,
-    uniforms: { uLow: { value: new Color(css.getPropertyValue('--line-2').trim() || '#243352') }, uHigh: { value: new Color(css.getPropertyValue('--amber').trim() || '#FFAA33') } },
+    uniforms: { uLow: { value: new Color(css.getPropertyValue('--line-2').trim() || '#2E2E2E') }, uHigh: { value: new Color(css.getPropertyValue('--accent').trim() || '#3D63FF') } },
   })
   const count = COLS * ROWS
   const mesh = new InstancedMesh(geometry, material, count)

@@ -7,7 +7,7 @@ const W = 480
 const H = 300
 const r1 = (n) => Math.round(n * 10) / 10
 
-function Pulse({ path, dur, begin = 0, color = 'var(--amber)', size = 3 }) {
+function Pulse({ path, dur, begin = 0, color = 'var(--accent)', size = 3 }) {
   return <circle className="pv-pulse" r={size} fill={color}><animateMotion dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" path={path} /></circle>
 }
 
@@ -20,7 +20,7 @@ function Graph({ seed, labels }) {
   })
   const edges = nodes.slice(1).map((_, i) => [0, i + 1]).concat([[1, 3], [2, 5], [4, 6], [6, 7]])
   return <g>
-    {edges.map(([a, b], i) => { const d = `M${nodes[a][0]},${nodes[a][1]} L${nodes[b][0]},${nodes[b][1]}`; return <g key={i}><path d={d} className="pv-line" />{i < 7 && <Pulse path={d} dur={2.4 + (i % 3) * 0.6} begin={i * 0.35} color={i % 2 ? 'var(--cyan)' : 'var(--amber)'} />}</g> })}
+    {edges.map(([a, b], i) => { const d = `M${nodes[a][0]},${nodes[a][1]} L${nodes[b][0]},${nodes[b][1]}`; return <g key={i}><path d={d} className="pv-line" />{i < 7 && <Pulse path={d} dur={2.4 + (i % 3) * 0.6} begin={i * 0.35} color={i % 2 ? 'var(--signal)' : 'var(--accent)'} />}</g> })}
     {nodes.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r={i === 0 ? 18 : 7} className={i === 0 ? 'pv-hub' : 'pv-node'} />{i === 0 && <circle cx={x} cy={y} r="18" className="pv-ring"><animate attributeName="r" values="18;34;18" dur="3s" repeatCount="indefinite" /><animate attributeName="opacity" values=".7;0;.7" dur="3s" repeatCount="indefinite" /></circle>}</g>)}
     {labels && <text x={nodes[0][0]} y={nodes[0][1] + 40} className="pv-label" textAnchor="middle">{labels[1]}</text>}
   </g>
@@ -38,7 +38,7 @@ function Lanes({ labels }) {
     {(() => { const d = `M${inX + 34},${H / 2} L${coreX - 70},${H / 2}`; return <g><path d={d} className="pv-line" /><Pulse path={d} dur={1.6} /></g> })()}
     {lanes.map((y, i) => {
       const d = `M${coreX + 70},${H / 2} C${coreX + 120},${H / 2} ${coreX + 110},${y} ${outX - 40},${y}`
-      return <g key={y}><path d={d} className="pv-line" /><rect x={outX - 40} y={y - 12} width="56" height="24" className="pv-box" /><Pulse path={d} dur={2.2} begin={0.8 + i * 0.4} color={i === 1 ? 'var(--cyan)' : 'var(--amber)'} /></g>
+      return <g key={y}><path d={d} className="pv-line" /><rect x={outX - 40} y={y - 12} width="56" height="24" className="pv-box" /><Pulse path={d} dur={2.2} begin={0.8 + i * 0.4} color={i === 1 ? 'var(--signal)' : 'var(--accent)'} /></g>
     })}
   </g>
 }

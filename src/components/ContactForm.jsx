@@ -36,7 +36,7 @@ export default function ContactForm() {
       })
       if (!response.ok) throw new Error(`Form returned ${response.status}`)
       setValues(blank)
-      setStatus('Message received. I’ll reply by email.')
+      setStatus("Message received. I'll reply by email.")
     } catch {
       setFailed(true)
       setStatus('Message could not be sent. Your draft is still here.')

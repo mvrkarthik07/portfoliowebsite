@@ -23,7 +23,7 @@ export const experience = [
     slug: 'nbs-banking-finance-club', category: 'Campus leadership', period: '',
     role: 'PR Associate', org: 'NTU NBS Banking and Finance Club', live: true, featured: true,
     summary: 'Public relations associate for the NTU NBS Banking and Finance Club.',
-    bullets: ['Support the club’s public relations work.'],
+    bullets: ["Support the club's public relations work."],
   },
   {
     slug: 'ntu-research-datasite', category: 'Professional', period: 'Feb–Mar 2026',
