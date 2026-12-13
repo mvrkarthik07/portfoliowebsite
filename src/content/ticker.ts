@@ -1,9 +1,6 @@
 import { signals } from './signals'
+// Recognition only. Roles live in the hero and the experience timeline, so they are not repeated here.
 export const ticker = [
   ...signals.map(({ ticker }) => ticker),
-  'BNP FORWARD DEPLOYED AI ENGINEER',
-  'NTU-QFA HEAD OF DEVELOPMENT',
-  'NTU-NBS PR ASSOCIATE',
   "NTU-CE '28",
-  'ARCHLAB SWIFT6',
 ] as const

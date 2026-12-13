@@ -1,41 +1,117 @@
-import { BUILD_DATE } from '../generated/buildInfo'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { m, AnimatePresence } from 'framer-motion'
-import Panel from './Panel'
 import VolSurface from './VolSurface'
+import Field from './Field'
+import DecodeText from './DecodeText'
+import WorkCard from './WorkCard'
 import { profile } from '../content/profile'
-import { positions } from '../content/positions'
 import { projects } from '../content/projects'
-import { signals } from '../content/signals'
 import { experience } from '../content/experience'
+import { ticker } from '../content/ticker'
+import { claims } from '../content/claims'
 import activity from '../content/activity.json'
 
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const copy = async (value, setCopied) => { try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { window.location.href = `mailto:${value}` } }
 
-function DesPanel() {
-  return <Panel number="1" id="des" mnemonic="DES" title="Profile" className="profile-panel"><VolSurface /><div className="hero-copy"><p className="prompt">~ $ whoami</p><h1>Karthik<br />Manda</h1><p className="thesis">{profile.thesis}</p><p className="current">{profile.status}</p><div className="hero-actions"><Link className="primary-action" to="/work">[F2] EXPLORE WORK</Link><Link className="secondary-action" to="/experience">[F3] EXPERIENCE</Link></div><Link className="home-archive-link" to="/archive">VISUAL ARCHIVE <span>Posters and design studies ↗</span></Link></div></Panel>
+function Hero() {
+  return <section id="des" className="hero" aria-labelledby="des-title">
+    <VolSurface />
+    <div className="hero-inner">
+      <p className="prompt" data-enter="1">~ $ whoami</p>
+      <h1 id="des-title" tabIndex={-1} className="hero-name"><DecodeText text="Karthik" /><DecodeText text="Manda" delay={260} /></h1>
+      <p className="hero-thesis" data-enter="2">I build alpha-research tooling and local-first AI systems.</p>
+      <ul className="hero-facts" data-enter="3">
+        <li><span>BNP Paribas</span>{claims.bnpRole}, Wealth Management</li>
+        <li><span>WorldQuant BRAIN</span>Research consultant, {claims.worldQuantTier}</li>
+        <li><span>NTU Singapore</span>Computer Engineering, 2028</li>
+      </ul>
+      <div className="hero-actions" data-enter="4">
+        <Link className="btn btn-primary" to="/work"><kbd>F2</kbd>View my work</Link>
+        <a className="btn btn-ghost" href={profile.resume} target="_blank" rel="noopener noreferrer" aria-label="Download résumé PDF, opens in new tab"><kbd>F6</kbd>Download CV</a>
+      </div>
+    </div>
+    <a className="hero-scroll" href="#work" aria-label="Scroll to selected work"><span /></a>
+  </section>
 }
-function PositionsPanel() {
-  const [open, setOpen] = useState(-1)
-  return <Panel number="2" id="positions" mnemonic="POS" title="Positions" meta={`AS OF ${BUILD_DATE}`}><div className="table-scroll"><table className="positions-table"><thead><tr><th>FIRM</th><th>ROLE</th><th>STATUS</th><th>SINCE</th></tr></thead><tbody>{positions.map((position, index) => <tr key={position.firm} className={open === index ? 'expanded' : ''}><td colSpan="4"><button id={`position-${index}`} type="button" aria-expanded={open === index} onClick={() => setOpen(open === index ? -1 : index)}><span>{position.firm}</span><span>{position.role}</span><span className={position.status === 'LIVE' ? 'live' : ''}>{position.status}</span><span>{position.since}</span></button><AnimatePresence initial={false}>{open === index && <m.p initial={reduced() ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={reduced() ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.14 }}>{position.detail}</m.p>}</AnimatePresence></td></tr>)}</tbody></table></div><Link className="panel-more" to="/experience">All experience →</Link></Panel>
+
+function Tape() {
+  const [paused, setPaused] = useState(false)
+  return <div className="tape" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div className={`tape-track ${paused ? 'paused' : ''}`} aria-hidden="true">{[0, 1, 2].map((n) => <div className="tape-set" key={n}>{ticker.map((item) => <span key={item}><b>{item.split(' ')[0]}</b>{item.slice(item.indexOf(' ') + 1)}<i>▲</i></span>)}</div>)}</div>
+    <p className="sr-only">Recognition: {ticker.join(', ')}</p>
+    <button type="button" className="tape-toggle" aria-label={paused ? 'Play ticker' : 'Pause ticker'} onClick={() => setPaused((x) => !x)}>{paused ? '▶' : '❚❚'}</button>
+  </div>
 }
-function WorkPanel() {
-  return <Panel number="3" id="work" mnemonic="WORK" title="Selected work" meta={<Link className="panel-header-link" to="/work">ALL PROJECTS ↗</Link>}><div className="preview-list">{projects.slice(0, 3).map((project) => <article className="preview-row" key={project.slug}><div><span className="directory-code">{project.code}</span><span className="directory-domain">{project.domain.toUpperCase()}</span></div><h3>{project.name}</h3><p>{project.summary}</p><span className="preview-result">{project.result}</span>{project.caseStudy && <Link to={`/work/${project.slug}`} aria-label={`Read ${project.name} case study`}>View project ↗</Link>}</article>)}</div><Link className="panel-more" to="/work">Explore all {projects.length} projects →</Link></Panel>
+
+function Work() {
+  const [first, ...rest] = projects.slice(0, 3)
+  return <section id="work" className="block" aria-labelledby="work-title">
+    <header className="block-head">
+      <h2 id="work-title" tabIndex={-1}>Selected work</h2>
+      <p>Research tooling, trading models and AI systems, each with its source and its limits written down.</p>
+      <Link className="text-link" to="/work">All {projects.length} projects</Link>
+    </header>
+    <div className="work-feature-grid">
+      <WorkCard project={first} feature />
+      <div className="work-stack">{rest.map((project) => <WorkCard project={project} key={project.slug} />)}</div>
+    </div>
+  </section>
 }
-function ActivityChart() {
+
+function Activity() {
   if (!activity.length) return null
   const max = Math.max(...activity.map((point) => point.count), 1)
   const points = activity.map((point, index) => `${(index / (activity.length - 1)) * 100},${44 - point.count / max * 40}`).join(' ')
-  return <div className="activity"><h3>Commits per week, last 26 weeks</h3><svg viewBox="0 0 100 48" preserveAspectRatio="none" aria-label="Weekly GitHub commit counts"><polyline points={points} fill="none" stroke="var(--up)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg><div><span>{activity[0].week}</span><span>MAX {max}</span><span>{activity.at(-1).week}</span></div><div className="activity-weeks">{activity.map(({ week, count }) => <span key={week} tabIndex="0" title={`${week}: ${count} commits`} aria-label={`${week}: ${count} commits`} />)}</div></div>
+  return <figure className="activity">
+    <figcaption>Commits per week, last 26 weeks <span>peak {max}</span></figcaption>
+    <svg viewBox="0 0 100 48" preserveAspectRatio="none" role="img" aria-label="Weekly GitHub commit counts"><polyline points={points} fill="none" stroke="var(--cyan)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>
+  </figure>
 }
-function SignalsPanel() { return <Panel number="4" id="signals" mnemonic="SIG" title="Signals"><div className="signal-grid">{signals.map(({ value, label }) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div><ActivityChart /></Panel> }
-function ExperiencePanel() {
-  return <Panel number="5" id="exp" mnemonic="EXP" title="Experience" meta={<Link className="panel-header-link" to="/experience">ALL ROLES ↗</Link>}><div className="experience-preview">{experience.filter((item) => item.featured).map((item) => <Link to={`/experience/${item.slug}`} className="experience-preview-row" key={item.slug}><span className="experience-preview-status">{item.live ? 'CURRENT' : 'COMPLETED'}</span><strong>{item.role}</strong><span>{item.org}</span><span className="experience-preview-arrow">↗</span></Link>)}</div><Link className="panel-more" to="/experience">Professional and campus experience →</Link></Panel>
+
+function Experience() {
+  return <section id="exp" className="block" aria-labelledby="exp-title">
+    <header className="block-head">
+      <h2 id="exp-title" tabIndex={-1}>Experience</h2>
+      <p>Applied AI at a bank, alpha research on WorldQuant BRAIN, and teaching quant trading at NTU.</p>
+      <Link className="text-link" to="/experience">Every role</Link>
+    </header>
+    <div className="exp-layout">
+      <ol className="timeline">
+        {experience.map((item) => <li key={item.slug} className={item.live ? 'is-live' : ''}>
+          <Link to={`/experience/${item.slug}`}>
+            <span className="timeline-when">{item.period || 'Ongoing'}</span>
+            <span className="timeline-role">{item.role}</span>
+            <span className="timeline-org">{item.org}</span>
+            <span className="timeline-state">{item.live ? 'Current' : 'Completed'}</span>
+          </Link>
+        </li>)}
+      </ol>
+      <Activity />
+    </div>
+  </section>
 }
-function MessagePanel() {
+
+function Contact() {
   const [copied, setCopied] = useState(false)
-  return <Panel number="6" id="msg" mnemonic="MSG" title="Contact" meta={<Link className="panel-header-link" to="/contact">OPEN CONTACT ↗</Link>}><p className="contact-lead">Open to 2028 full-time roles in quant research, wealth technology and applied AI.</p><div className="channels"><button type="button" onClick={() => copy(profile.email, setCopied)}><span>{profile.email}</span><small>{copied ? 'COPIED' : 'COPY'}</small></button><a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Karthik Manda on LinkedIn, opens in new tab"><span>LinkedIn</span><small>OPEN ↗</small></a><a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="Karthik Manda on GitHub, opens in new tab"><span>GitHub</span><small>OPEN ↗</small></a><a href={profile.resume} target="_blank" rel="noopener noreferrer" aria-label="Karthik Manda résumé PDF, opens in new tab"><span>Résumé</span><small>PDF ↗</small></a></div><p className="copy-status" aria-live="polite">{copied ? 'Copied' : ''}</p><Link className="panel-more" to="/contact">Send a message →</Link></Panel>
+  return <section id="msg" className="close" aria-labelledby="msg-title">
+    <Field />
+    <div className="close-inner">
+      <h2 id="msg-title" tabIndex={-1}>Hiring for 2028 in quant research, wealth technology or applied AI?</h2>
+      <p>Email is the fastest way to reach me. The form works too.</p>
+      <div className="close-actions">
+        <button type="button" className="btn btn-primary" onClick={() => copy(profile.email, setCopied)}>{copied ? 'Email copied' : 'Copy my email'}</button>
+        <Link className="btn btn-ghost" to="/contact">Send a message</Link>
+      </div>
+      <ul className="close-links">
+        <li><a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn, opens in new tab">LinkedIn ↗</a></li>
+        <li><a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub, opens in new tab">GitHub ↗</a></li>
+        <li><a href={profile.resume} target="_blank" rel="noopener noreferrer" aria-label="Résumé PDF, opens in new tab">Résumé PDF ↗</a></li>
+        <li><Link to="/archive">Poster archive</Link></li>
+      </ul>
+    </div>
+  </section>
 }
-export default function Home() { return <div className="workspace"><DesPanel /><PositionsPanel /><WorkPanel /><SignalsPanel /><ExperiencePanel /><MessagePanel /></div> }
+
+export default function Home() {
+  return <div className="home"><Hero /><Tape /><Work /><Experience /><Contact /></div>
+}

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { mnemonics } from '../content/mnemonics'
 import { projects } from '../content/projects'
-import { ticker } from '../content/ticker'
 import { profile } from '../content/profile'
 
 const keys = [
@@ -30,8 +29,6 @@ export default function Chrome({ menuOpen, setMenuOpen }) {
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState(0)
   const [error, setError] = useState('')
-  const [paused, setPaused] = useState(false)
-  const [visible, setVisible] = useState(true)
   const [shortcuts, setShortcuts] = useState(() => typeof window === 'undefined' || localStorage.getItem('shortcuts') !== 'off')
   const inputRef = useRef(null)
   const commandBarRef = useRef(null)
@@ -39,11 +36,6 @@ export default function Chrome({ menuOpen, setMenuOpen }) {
   const menuButtonRef = useRef(null)
   const filtered = query.trim() && query.trim() !== '?' ? commands.filter(({ command, aliases, description }) => [command, ...aliases, description].some((x) => x.toLowerCase().includes(query.trim().toLowerCase()))).slice(0, 8) : commands.slice(0, 8)
 
-  useEffect(() => {
-    const handler = () => setVisible(!document.hidden)
-    document.addEventListener('visibilitychange', handler)
-    return () => document.removeEventListener('visibilitychange', handler)
-  }, [])
   useEffect(() => { localStorage.setItem('shortcuts', shortcuts ? 'on' : 'off') }, [shortcuts])
   useEffect(() => {
     if (!open) return
@@ -100,7 +92,7 @@ export default function Chrome({ menuOpen, setMenuOpen }) {
     else if (cmd === 'CV') window.open(profile.resume, '_blank', 'noopener,noreferrer')
     else if (cmd === 'ABOUT') navigate('/about')
     else if (cmd === 'ARCH') navigate('/archive')
-    else if (cmd === 'BRAIN') { goPanel('positions'); setTimeout(() => document.getElementById('position-1')?.click(), 100) }
+    else if (cmd === 'BRAIN') navigate('/experience/worldquant-brain')
     else if (cmd === 'HELP') { setQuery('HELP'); setOpen(true) }
     else { const project = projects.find(({ code }) => code === cmd); if (project?.caseStudy) navigate(`/work/${project.slug}`); else navigate('/work') }
   }
@@ -112,11 +104,11 @@ export default function Chrome({ menuOpen, setMenuOpen }) {
       }
       if (event.altKey || event.shiftKey || isTyping(event.target) || menuOpen || !shortcuts) return
       if (event.key === '/') { event.preventDefault(); setOpen(true); inputRef.current?.focus() }
-      if (/^[1-6]$/.test(event.key)) {
+      if (/^[1-5]$/.test(event.key)) {
         event.preventDefault()
-        if (event.key === '6') navigate('/contact')
+        if (event.key === '5') navigate('/contact')
         else if (pathname !== '/') { if (event.key === '1') navigate('/') }
-        else goPanel(['des', 'positions', 'work', 'signals', 'exp'][Number(event.key) - 1])
+        else goPanel(['des', 'work', 'exp', 'msg'][Number(event.key) - 1])
       }
     }
     document.addEventListener('keydown', handler)
@@ -134,7 +126,7 @@ export default function Chrome({ menuOpen, setMenuOpen }) {
       <Link className="brand" to="/" aria-label="Karthik Manda home">KM ▸</Link>
       <div className={`command-field ${open ? 'is-open' : ''}`}>
         <input ref={inputRef} role="combobox" aria-label="Command" aria-autocomplete="list" aria-expanded={open} aria-controls="command-list" aria-activedescendant={open && filtered[selected] ? `command-${selected}` : undefined} placeholder="type a command: WORK, CV, MSG…" value={query} onChange={(e) => { setQuery(e.target.value); setSelected(0); setError(''); setOpen(true) }} onFocus={() => setOpen(true)} onKeyDown={onInputKey} />
-        <button className="mobile-command" type="button" aria-expanded={open} aria-controls="command-list" onClick={() => { if (open) { setOpen(false); setQuery(''); setError(''); inputRef.current?.blur() } else { setOpen(true); inputRef.current?.focus() } }} aria-label={open ? 'Close command palette' : 'Open command palette'}>{open ? '×' : '⌘'}</button>
+        <button className="mobile-command" type="button" aria-expanded={open} aria-controls="command-list" onClick={() => { if (open) { setOpen(false); setQuery(''); setError(''); inputRef.current?.blur() } else { setOpen(true); inputRef.current?.focus() } }} aria-label={open ? 'Close command palette' : 'Open command palette'}>{open ? '×' : '/'}</button>
         {open && <div className="command-dropdown" id="command-list" role="listbox" aria-label="Commands">
           {query === 'HELP' && <button className="shortcut-toggle" type="button" onClick={() => setShortcuts((x) => !x)}>Keyboard shortcuts: {shortcuts ? 'on' : 'off'}</button>}
           {filtered.map((item, index) => <button type="button" id={`command-${index}`} role="option" aria-selected={index === selected} className={index === selected ? 'selected' : ''} key={item.command} onMouseDown={(e) => e.preventDefault()} onClick={() => execute(item.command)}><strong>{item.command}</strong><span>{item.description}</span><small>{item.shortcut}</small></button>)}
@@ -149,10 +141,6 @@ export default function Chrome({ menuOpen, setMenuOpen }) {
       <button className={`menu-key ${menuOpen ? 'active' : ''}`} ref={menuButtonRef} type="button" aria-controls="mobile-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((x) => !x)}><span className="keycap">{menuOpen ? '×' : '≡'}</span>{menuOpen ? 'CLOSE' : 'MENU'}</button>
       <span className="availability"><i />{profile.availability}</span>
     </nav>
-    <div className="ticker" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className={`ticker-track ${paused || !visible ? 'paused' : ''}`} aria-hidden="true">{[0, 1].map((copy) => <div className="ticker-set" key={copy}>{ticker.map((item) => <span key={item}><b>{item.split(' ')[0]}</b> {item.slice(item.indexOf(' ') + 1)}</span>)}</div>)}</div>
-      <button type="button" className="ticker-toggle" aria-label={paused ? 'Play ticker' : 'Pause ticker'} onClick={() => setPaused((x) => !x)}>{paused ? '▶' : '‖'}</button>
-    </div>
     {menuOpen && <div id="mobile-navigation" className="mobile-navigation" ref={menuRef} role="dialog" aria-modal="true" aria-label="Navigation"><nav aria-label="Mobile navigation">{keys.map(navLink)}</nav><p><i />{profile.availability}</p></div>}
   </header>
 }
