@@ -90,6 +90,7 @@ export default function Chrome({ menuOpen, setMenuOpen }) {
     else if (cmd === 'EXP') navigate('/experience')
     else if (cmd === 'MSG') navigate('/contact')
     else if (cmd === 'CV') window.open(profile.resume, '_blank', 'noopener,noreferrer')
+    else if (cmd === 'TECHCV') window.open(profile.resumeTech, '_blank', 'noopener,noreferrer')
     else if (cmd === 'ABOUT') navigate('/about')
     else if (cmd === 'ARCH') navigate('/archive')
     else if (cmd === 'BRAIN') navigate('/experience/worldquant-brain')

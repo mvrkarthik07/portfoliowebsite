@@ -9,6 +9,7 @@ import { projects } from '../content/projects'
 import { experience } from '../content/experience'
 import { ticker } from '../content/ticker'
 import { claims } from '../content/claims'
+import { awards } from '../content/awards'
 import activity from '../content/activity.json'
 
 const copy = async (value, setCopied) => { try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { window.location.href = `mailto:${value}` } }
@@ -22,7 +23,7 @@ function Hero() {
       <p className="hero-thesis" data-enter="2">I build alpha-research tooling and local-first AI systems.</p>
       <ul className="hero-facts" data-enter="3">
         <li><span>BNP Paribas</span>{claims.bnpRole}, Wealth Management</li>
-        <li><span>WorldQuant BRAIN</span>Research consultant, {claims.worldQuantTier}</li>
+        <li><span>WorldQuant BRAIN</span>Research consultant, {claims.worldQuantTier}, {claims.iqcResult} at IQC 2026</li>
         <li><span>NTU Singapore</span>Computer Engineering, 2028</li>
       </ul>
       <div className="hero-actions" data-enter="4">
@@ -48,7 +49,7 @@ function Work() {
   return <section id="work" className="block" aria-labelledby="work-title">
     <header className="block-head">
       <h2 id="work-title" tabIndex={-1}>Selected work</h2>
-      <p>Each project links to its source code and says plainly what has not been verified yet.</p>
+      <p>Newest first. Each case study lists its limits, and private projects are described without source links.</p>
       <Link className="text-link" to="/work">All {projects.length} projects</Link>
     </header>
     <div className="work-feature-grid">
@@ -68,18 +69,34 @@ function Activity() {
   </figure>
 }
 
+function Recognition() {
+  return <section id="awards" className="block" aria-labelledby="awards-title">
+    <header className="block-head">
+      <h2 id="awards-title" tabIndex={-1}>Recognition</h2>
+      <p>Competition results from 2025 and 2026, each with the work behind it.</p>
+      <Link className="text-link" to="/about">More about me</Link>
+    </header>
+    <ol className="awards">
+      {awards.map((award) => {
+        const body = <><span className="award-year">{award.year}</span><span className="award-event">{award.event}</span><span className="award-result">{award.result}</span><span className="award-detail">{award.detail}</span></>
+        return <li key={award.event}>{'slug' in award ? <Link to={`/work/${award.slug}`}>{body}</Link> : <div>{body}</div>}</li>
+      })}
+    </ol>
+  </section>
+}
+
 function Experience() {
   return <section id="exp" className="block" aria-labelledby="exp-title">
     <header className="block-head">
       <h2 id="exp-title" tabIndex={-1}>Experience</h2>
-      <p>Applied AI at a bank, alpha research on WorldQuant BRAIN, and teaching quant trading at NTU.</p>
+      <p>{"MCP servers for a bank's LLM agents, alpha research on WorldQuant BRAIN, and leading development at NTU's quant academy."}</p>
       <Link className="text-link" to="/experience">Every role</Link>
     </header>
     <div className="exp-layout">
       <ol className="timeline">
-        {experience.map((item) => <li key={item.slug} className={item.live ? 'is-live' : ''}>
+        {experience.filter((item) => item.featured).map((item) => <li key={item.slug} className={item.live ? 'is-live' : ''}>
           <Link to={`/experience/${item.slug}`}>
-            <span className="timeline-when">{item.period || 'Ongoing'}</span>
+            <span className="timeline-when">{item.period || (item.live ? 'Ongoing' : 'Past')}</span>
             <span className="timeline-role">{item.role}</span>
             <span className="timeline-org">{item.org}</span>
             <span className="timeline-state">{item.live ? 'Current' : 'Completed'}</span>
@@ -106,6 +123,7 @@ function Contact() {
         <li><a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn, opens in new tab">LinkedIn ↗</a></li>
         <li><a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub, opens in new tab">GitHub ↗</a></li>
         <li><a href={profile.resume} target="_blank" rel="noopener noreferrer" aria-label="Résumé PDF, opens in new tab">Résumé PDF ↗</a></li>
+        <li><a href={profile.resumeTech} target="_blank" rel="noopener noreferrer" aria-label="Engineering résumé PDF, opens in new tab">Engineering résumé ↗</a></li>
         <li><Link to="/archive">Poster archive</Link></li>
       </ul>
     </div>
@@ -113,5 +131,5 @@ function Contact() {
 }
 
 export default function Home() {
-  return <div className="home"><Hero /><Tape /><Work /><Experience /><Contact /></div>
+  return <div className="home"><Hero /><Tape /><Work /><Recognition /><Experience /><Contact /></div>
 }

@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import ProjectVisual from './ProjectVisual'
+import { isPositive } from './status'
 
 export default function WorkCard({ project, feature = false }) {
-  const positive = ['LIVE', 'PUBLISHED ON PYPI', 'PUBLIC DEMO'].includes(project.result)
+  const positive = isPositive(project.result)
   const inner = <>
     <div className="card-visual"><div className="pv-wrap"><ProjectVisual project={project} /></div></div>
     <div className="card-body">

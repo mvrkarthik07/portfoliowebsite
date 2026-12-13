@@ -26,14 +26,14 @@ function Graph({ seed, labels }) {
   </g>
 }
 
-const wrap = (text) => { const out = ['']; for (const word of text.split(' ')) { const last = out.length - 1; if ((out[last] + ' ' + word).trim().length > 14 && out[last]) out.push(word); else out[last] = (out[last] + ' ' + word).trim() } return out.slice(0, 2) }
+const wrap = (text) => { const out = ['']; for (const word of text.split(' ')) { const last = out.length - 1; if ((out[last] + ' ' + word).trim().length > 14 && out[last]) out.push(word); else out[last] = (out[last] + ' ' + word).trim() } return out.slice(0, 3) }
 
 function Lanes({ labels }) {
   const inX = 60, coreX = 210, outX = 420
   const lanes = [80, 150, 220]
   return <g>
     <rect x={inX - 34} y={H / 2 - 18} width="68" height="36" className="pv-box" />
-    <rect x={coreX - 70} y={H / 2 - 32} width="140" height="64" className="pv-box pv-box-core" />
+    <rect x={coreX - 74} y={H / 2 - 36} width="148" height="72" className="pv-box pv-box-core" />
     {labels && <text x={coreX} y={H / 2 - (wrap(labels[1]).length - 1) * 8 + 4} className="pv-label" textAnchor="middle">{wrap(labels[1]).map((line, i) => <tspan key={line} x={coreX} dy={i ? 16 : 0}>{line}</tspan>)}</text>}
     {(() => { const d = `M${inX + 34},${H / 2} L${coreX - 70},${H / 2}`; return <g><path d={d} className="pv-line" /><Pulse path={d} dur={1.6} /></g> })()}
     {lanes.map((y, i) => {

@@ -15,7 +15,7 @@ export function WorkPage() {
     <header className="page-intro">
       <p className="prompt">~ $ ls work/</p>
       <h1>Work</h1>
-      <p>Systems, AI tools, quant research and web products. Each case study lists its source and what is still unverified.</p>
+      <p>Systems, AI tools, quant research and web products, newest first. Each case study lists its limits; private projects have no source link.</p>
     </header>
     <div className="toolbar">
       <span className="toolbar-count">{visible.length} {visible.length === 1 ? 'project' : 'projects'}</span>
@@ -33,7 +33,7 @@ export function ExperiencePage() {
       return <section className="exp-group" key={category} aria-labelledby={`group-${category}`}>
         <h2 id={`group-${category}`}>{category} <span>{items.length}</span></h2>
         <ol className="timeline timeline-wide">{items.map((item) => <li key={item.slug} className={item.live ? 'is-live' : ''}><Link to={`/experience/${item.slug}`}>
-          <span className="timeline-when">{item.period || 'Ongoing'}</span>
+          <span className="timeline-when">{item.period || (item.live ? 'Ongoing' : 'Past')}</span>
           <span className="timeline-role">{item.role}</span>
           <span className="timeline-org">{item.org}</span>
           <span className="timeline-summary">{item.summary}</span>

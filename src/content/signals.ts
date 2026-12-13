@@ -1,7 +1,11 @@
 import { claims } from './claims'
+// Short labels for the home-page ticker.
 export const signals = [
-  { value: claims.worldQuantTier.toUpperCase(), label: 'WorldQuant BRAIN tier', ticker: `BRAIN ${claims.worldQuantTier.toUpperCase()}` },
-  { value: claims.swiftResult.toUpperCase(), label: 'Apple Swift Student Challenge 2026', ticker: `SSC26 ${claims.swiftResult.toUpperCase()}` },
-  { value: claims.hackxResult, label: 'HTX HackX 2025 teams', ticker: `HACKX25 ${claims.hackxResult.replace(/\s/g, '')}` },
-  { value: 'PYPI', label: 'CodeRecon package', ticker: 'CODERECON PYPI' },
+  { ticker: `BRAIN ${claims.worldQuantTier.toUpperCase()}` },
+  { ticker: 'IQC26 TOP 15 SINGAPORE' },
+  { ticker: 'SSC26 GLOBAL WINNER' },
+  { ticker: 'JPM-PBC26 TOP 6' },
+  { ticker: 'IBMZ26 RUNNER-UP SG' },
+  { ticker: 'HACKX25 FINALIST' },
+  { ticker: 'CODERECON ON PYPI' },
 ] as const

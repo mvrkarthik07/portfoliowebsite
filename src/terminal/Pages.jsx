@@ -5,13 +5,15 @@ import { projects } from '../content/projects'
 import archive from '../content/archive.json'
 import ProjectVisual from './ProjectVisual'
 import Pipeline from './Pipeline'
+import { isPositive } from './status'
+import { awards } from '../content/awards'
 
 export function AboutPage() {
   const skills = [
-    ['Quant research', 'Alpha factors', 'MADDPG', 'Pandas', 'Backtesting'],
-    ['Applied AI', 'Python', 'Ollama', 'AST', 'FastAPI'],
-    ['Product engineering', 'React', 'TypeScript', 'Supabase', 'PostgreSQL'],
-    ['Embedded systems', 'C', 'C++', 'STM32', 'CAN bus'],
+    ['Languages', 'Python', 'C/C++', 'TypeScript/JavaScript', 'Java', 'Swift', 'SQL', 'Verilog'],
+    ['Quant and AI', 'PyTorch', 'scikit-learn', 'Pandas', 'NumPy', 'Deep RL', 'Factor models', 'Backtesting', 'LLM agents', 'MCP', 'RAG', 'Knowledge graphs'],
+    ['Systems', 'Linux', 'Docker', 'PostgreSQL', 'FastAPI', 'React', 'GitHub Actions', 'Cloudflare', 'OIDC/JWT'],
+    ['Embedded', 'STM32 C', 'FreeRTOS', 'Verilog/FPGA'],
   ]
   return <div className="page about">
     <header className="about-hero">
@@ -24,8 +26,9 @@ export function AboutPage() {
       <figure className="portrait"><img src="/Images/PP.jpg" width="420" height="420" alt="Portrait of Karthik Manda" /></figure>
     </header>
     <section className="case-section"><h2>Skills</h2><div className="skills">{skills.map(([domain, ...items]) => <div key={domain}><h3>{domain}</h3><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></div>)}</div></section>
-    <section className="case-section"><h2>Education</h2><p className="prose">{profile.education}</p></section>
-    <nav className="page-next" aria-label="More"><Link to="/work">See the work →</Link><Link to="/archive">Poster archive →</Link></nav>
+    <section className="case-section"><h2>Education</h2><p className="prose about-degree">{profile.education}</p><ul className="tick-list">{profile.educationNotes.map((note) => <li key={note}>{note}</li>)}</ul></section>
+    <section className="case-section"><h2>Recognition</h2><ul className="tick-list">{awards.map((award) => <li key={award.event}>{award.event} {award.year}: {award.result}. {award.detail}</li>)}</ul></section>
+    <nav className="page-next" aria-label="More"><a href={profile.resume} target="_blank" rel="noopener noreferrer">Résumé PDF ↗</a><a href={profile.resumeTech} target="_blank" rel="noopener noreferrer">Engineering résumé ↗</a><Link to="/work">See the work →</Link></nav>
   </div>
 }
 const sourceSet = (variants) => variants.map(({ src, width }) => `${src} ${width}w`).join(', ')
@@ -61,7 +64,7 @@ export function CaseStudyPage() {
   useEffect(() => { const handler = (event) => { if (event.key === 'Escape' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) navigate('/work') }; document.addEventListener('keydown', handler); return () => document.removeEventListener('keydown', handler) }, [navigate])
   if (!project) return <NotFoundPage />
   const next = projects.slice(projects.indexOf(project) + 1).find((entry) => entry.caseStudy) || projects.find((entry) => entry.caseStudy)
-  const positive = ['LIVE', 'PUBLISHED ON PYPI', 'PUBLIC DEMO'].includes(project.result)
+  const positive = isPositive(project.result)
   return <article className="page case">
     <Link className="back-link" to="/work"><kbd>Esc</kbd> All work</Link>
     <header className="case-hero">
