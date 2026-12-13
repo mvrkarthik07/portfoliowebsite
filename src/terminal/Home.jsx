@@ -7,7 +7,6 @@ import WorkCard from './WorkCard'
 import { profile } from '../content/profile'
 import { projects } from '../content/projects'
 import { experience } from '../content/experience'
-import { ticker } from '../content/ticker'
 import { claims } from '../content/claims'
 import { awards } from '../content/awards'
 import activity from '../content/activity.json'
@@ -33,15 +32,6 @@ function Hero() {
     </div>
     <a className="hero-scroll" href="#work" aria-label="Scroll to selected work"><span /></a>
   </section>
-}
-
-function Tape() {
-  const [paused, setPaused] = useState(false)
-  return <div className="tape" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-    <div className={`tape-track ${paused ? 'paused' : ''}`} aria-hidden="true">{[0, 1, 2].map((n) => <div className="tape-set" key={n}>{ticker.map((item) => <span key={item}><b>{item.split(' ')[0]}</b>{item.slice(item.indexOf(' ') + 1)}<i>▲</i></span>)}</div>)}</div>
-    <p className="sr-only">Recognition: {ticker.join(', ')}</p>
-    <button type="button" className="tape-toggle" aria-label={paused ? 'Play ticker' : 'Pause ticker'} onClick={() => setPaused((x) => !x)}>{paused ? '▶' : '❚❚'}</button>
-  </div>
 }
 
 function Work() {
@@ -131,5 +121,5 @@ function Contact() {
 }
 
 export default function Home() {
-  return <div className="home"><Hero /><Tape /><Work /><Recognition /><Experience /><Contact /></div>
+  return <div className="home"><Hero /><Work /><Recognition /><Experience /><Contact /></div>
 }

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { mnemonics } from '../content/mnemonics'
 import { projects } from '../content/projects'
 import { profile } from '../content/profile'
+import Tape from './Tape'
 
 const keys = [
   ['F1', 'HOME', '/'], ['F2', 'WORK', '/work'], ['F3', 'EXP', '/experience'],
@@ -142,6 +143,7 @@ export default function Chrome({ menuOpen, setMenuOpen }) {
       <button className={`menu-key ${menuOpen ? 'active' : ''}`} ref={menuButtonRef} type="button" aria-controls="mobile-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((x) => !x)}><span className="keycap">{menuOpen ? '×' : '≡'}</span>{menuOpen ? 'CLOSE' : 'MENU'}</button>
       <span className="availability"><i />{profile.availability}</span>
     </nav>
+    <Tape />
     {menuOpen && <div id="mobile-navigation" className="mobile-navigation" ref={menuRef} role="dialog" aria-modal="true" aria-label="Navigation"><nav aria-label="Mobile navigation">{keys.map(navLink)}</nav><p><i />{profile.availability}</p></div>}
   </header>
 }
